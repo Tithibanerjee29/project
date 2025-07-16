@@ -1,0 +1,117 @@
+#include <iostream>
+#include <cmath>
+#include <cstdlib>
+using namespace std;
+
+void showMenu() {
+    cout << "\n------ Scientific Calculator ------\n";
+    cout << "1. Addition (+)\n";
+    cout << "2. Subtraction (-)\n";
+    cout << "3. Multiplication (*)\n";
+    cout << "4. Division (/)\n";
+    cout << "5. Modulus (%)\n";
+    cout << "6. Power (x^y)\n";
+    cout << "7. Square Root (√x)\n";
+    cout << "8. Logarithm (log base e)\n";
+    cout << "9. Exponential (e^x)\n";
+    cout << "10. Trigonometric Functions (sin, cos, tan)\n";
+    cout << "11. Exit\n";
+}
+
+int main() {
+    int choice;
+    double a, b;
+
+    while (true) {
+        showMenu();
+        cout << "Choose operation (1-11): ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                cout << "Enter two numbers: ";
+                cin >> a >> b;
+                cout << "Result: " << a + b << endl;
+                break;
+
+            case 2:
+                cout << "Enter two numbers: ";
+                cin >> a >> b;
+                cout << "Result: " << a - b << endl;
+                break;
+
+            case 3:
+                cout << "Enter two numbers: ";
+                cin >> a >> b;
+                cout << "Result: " << a * b << endl;
+                break;
+
+            case 4:
+                cout << "Enter two numbers: ";
+                cin >> a >> b;
+                if (b != 0)
+                    cout << "Result: " << a / b << endl;
+                else
+                    cout << "Error: Division by zero!\n";
+                break;
+
+            case 5:
+                int x, y;
+                cout << "Enter two integers: ";
+                cin >> x >> y;
+                if (y != 0)
+                    cout << "Result: " << x % y << endl;
+                else
+                    cout << "Error: Division by zero!\n";
+                break;
+
+            case 6:
+                cout << "Enter base and exponent: ";
+                cin >> a >> b;
+                cout << "Result: " << pow(a, b) << endl;
+                break;
+
+            case 7:
+                cout << "Enter a number: ";
+                cin >> a;
+                if (a >= 0)
+                    cout << "Result: " << sqrt(a) << endl;
+                else
+                    cout << "Error: Square root of negative number!\n";
+                break;
+
+            case 8:
+                cout << "Enter a number: ";
+                cin >> a;
+                if (a > 0)
+                    cout << "Result: " << log(a) << endl;
+                else
+                    cout << "Error: Log of non-positive number!\n";
+                break;
+
+            case 9:
+                cout << "Enter a number: ";
+                cin >> a;
+                cout << "Result: " << exp(a) << endl;
+                break;
+
+            case 10:
+                cout << "Enter angle in degrees: ";
+                cin >> a;
+                a = a * M_PI / 180.0;  // Convert to radians
+                cout << "sin(" << a << "): " << sin(a) << endl;
+                cout << "cos(" << a << "): " << cos(a) << endl;
+                cout << "tan(" << a << "): " << tan(a) << endl;
+                break;
+
+            case 11:
+                cout << "Exiting Calculator. Goodbye!\n";
+                exit(0);
+
+            default:
+                cout << "Invalid choice! Try again.\n";
+        }
+    }
+
+    return 0;
+}
