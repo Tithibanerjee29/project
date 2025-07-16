@@ -1,0 +1,42 @@
+from transformers import AutoTokenizer, AutoModelForCausalLM, pipeline
+import torch
+
+# Define models (Use smaller models for local testing if needed)
+models = {
+    "LLaMA": "meta-llama/Llama-2-7b-chat-hf",     # May need HF access
+    "BLOOM": "bigscience/bloom-560m",             # Open access
+    "Falcon": "tiiuae/falcon-1b"                  # 1B version for CPU support
+}
+
+# Set device
+device = 0 if torch.cuda.is_available() else -1
+
+# Define prompt
+prompt = "Write a short article on the impact of AI in education."
+
+# Function to generate article
+def generate_article(model_name, model_id):
+    print(f"\n=== Generating with {model_name} ===")
+    
+    try:
+        tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
+        model = AutoModelForCausalLM.from_pretrained(model_id, trust_remote_code=True)
+        generator = pipeline("text-generation", model=model, tokenizer=tokenizer, device=device)
+
+        output = generator(prompt, max_length=300, do_sample=True, top_k=50, temperature=0.7)[0]['generated_text']
+        print(output)
+        return output
+
+    except Exception as e:
+        print(f"[!] Failed for {model_name}: {e}")
+        return f"Error: {e}"
+
+# Run generation
+results = {}
+for name, model_id in models.items():
+    results[name] = generate_article(name, model_id)
+
+# Save output to a file
+with open("article_outputs.txt", "w", encoding="utf-8") as f:
+    for name, output in results.items():
+        f.write(f"\n\n--- {name} ---\n{output}\n")
