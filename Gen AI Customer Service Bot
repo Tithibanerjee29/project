@@ -2,7 +2,7 @@ from transformers import pipeline, set_seed
 
 # Initialize the chatbot pipeline with GPT-2
 chatbot = pipeline("text-generation", model="gpt2")
-set_seed(42)  # Optional: makes output consistent
+set_seed(42)
 
 # Predefined structured answers
 faq_answers = {
