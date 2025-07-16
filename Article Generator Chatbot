@@ -1,18 +1,23 @@
+# Install dependencies 
+!pip install transformers
+
 from transformers import AutoTokenizer, AutoModelForCausalLM, pipeline
 import torch
 
-# Replace LLaMA with GPT-2 as a placeholder (safe for CPU)
+
 models = {
-    "LLaMA (Simulated by GPT-2)": "gpt2",
+    "LLaMA (Simulated using GPT-2)": "gpt2",
     "BLOOM": "bigscience/bloom-560m",
-    "Falcon": "tiiuae/falcon-1b"
+    "Falcon": "tiiuae/falcon-rw-1b"  
 }
 
-# Check if GPU is available
+# Detect device
 device = 0 if torch.cuda.is_available() else -1
 
+# Prompt for all models
 prompt = "Write a short article on the impact of AI in education."
 
+# Function to generate article from a model
 def generate_article(model_name, model_id):
     print(f"\n=== Generating with {model_name} ===")
     try:
@@ -20,20 +25,27 @@ def generate_article(model_name, model_id):
         model = AutoModelForCausalLM.from_pretrained(model_id, trust_remote_code=True)
         generator = pipeline("text-generation", model=model, tokenizer=tokenizer, device=device)
 
-        output = generator(prompt, max_length=250, do_sample=True, temperature=0.7, top_k=50)[0]['generated_text']
+        output = generator(
+            prompt,
+            max_length=250,
+            truncation=True,  
+            do_sample=True,
+            temperature=0.7,
+            top_k=50
+        )[0]['generated_text']
+
         print(output)
         return output
     except Exception as e:
         print(f"[!] Error for {model_name}: {e}")
         return f"Error: {e}"
 
-# Store and display results
+# Run generation for all models
 results = {}
 for name, model_id in models.items():
     results[name] = generate_article(name, model_id)
 
-# Save outputs
+# Save to file
 with open("article_outputs.txt", "w", encoding="utf-8") as f:
     for name, text in results.items():
         f.write(f"\n\n--- {name} ---\n{text}\n")
-
