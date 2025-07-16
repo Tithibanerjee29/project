@@ -1,0 +1,36 @@
+from transformers import pipeline, set_seed
+
+# Initialize the chatbot pipeline with GPT-2
+chatbot = pipeline("text-generation", model="gpt2")
+set_seed(42)  # Optional: makes output consistent
+
+# Predefined structured answers
+faq_answers = {
+    "return policy": "Our return policy allows returns within 30 days of purchase.",
+    "track order": "Please provide your order ID to track your shipment.",
+    "refund": "Refunds are processed within 5-7 business days after product inspection.",
+    "shipping": "We offer free standard shipping on all orders above ₹499.",
+    "support": "Our support team is available 24/7 via chat and email."
+}
+
+def handle_input(user_input):
+    user_input_lower = user_input.lower()
+    for keyword in faq_answers:
+        if keyword in user_input_lower:
+            return faq_answers[keyword]
+
+    # Fallback to generative reply
+    response = chatbot(f"Customer: {user_input}\nAgent:", max_length=100, do_sample=True, top_k=50)[0]['generated_text']
+    if "Agent:" in response:
+        return response.split("Agent:")[-1].strip()
+    return response.strip()
+
+# Main chatbot loop
+print("🤖 Gen AI Customer Service Bot (GPT-2)\nType 'exit' to quit.\n")
+while True:
+    user = input("You: ")
+    if user.lower() == "exit":
+        print("Bot: Thank you! Have a great day.")
+        break
+    reply = handle_input(user)
+    print("Bot:", reply)
